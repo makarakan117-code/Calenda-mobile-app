@@ -18,12 +18,4 @@ samples, guidance on mobile development, and a full API reference.
 
 Kan Makara, Ly Raksmey.
 
-2026 I love you.
-
-I love u too
-
-Let's break up
-
-I dont love you anymore
-
-Hi, hello i miss you.
+copyright, 2026
