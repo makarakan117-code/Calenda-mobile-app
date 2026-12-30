@@ -5,7 +5,6 @@ import '../models/event.dart';
 import '../models/app_data.dart';
 import 'add_event_page.dart';
 import 'weekly_calendar_page.dart';
-import 'date_picker_page.dart';
 import 'daily_schedule_page.dart';
 import 'year_overview_page.dart';
 import '../widgets/custom_calendar.dart';
@@ -79,7 +78,7 @@ class _CalendarPageState extends State<CalendarPage> {
         backgroundColor: Colors.white,
         elevation: 0,
         title: const Text(
-          'My Calendar',
+          'Tos Start Calender',
           style: TextStyle(
             color: Colors.black87,
             fontWeight: FontWeight.bold,
@@ -109,14 +108,11 @@ class _CalendarPageState extends State<CalendarPage> {
             onSelected: (value) async {
               if (value == 'week') {
                 await Navigator.push(context, MaterialPageRoute(builder: (_) => WeeklyCalendarPage(initialDate: selectedDate)));
-              } else {
-                await Navigator.push(context, MaterialPageRoute(builder: (_) => DatePickerPage()));
               }
               if (mounted) setState(() {});
             },
             itemBuilder: (_) => const [
               PopupMenuItem(value: 'week', child: Text('Weekly calendar')),
-              PopupMenuItem(value: 'range', child: Text('Date range')),
             ],
           ),
         ],
