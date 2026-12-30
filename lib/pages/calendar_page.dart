@@ -2,6 +2,12 @@
 import 'package:flutter/material.dart';
 
 import '../models/event.dart';
+import '../models/app_data.dart';
+import 'add_event_page.dart';
+import 'weekly_calendar_page.dart';
+import 'date_picker_page.dart';
+import 'daily_schedule_page.dart';
+import 'year_overview_page.dart';
 import '../widgets/custom_calendar.dart';
 import '../widgets/event_card.dart';
 
@@ -16,33 +22,7 @@ class _CalendarPageState extends State<CalendarPage> {
   DateTime focusedMonth = DateTime.now();
   DateTime selectedDate = DateTime.now();
 
-  // Sample events
-  final List<Event> events = [
-    Event(
-      title: 'Team Meeting',
-      time: '09:00 AM',
-      date: DateTime.now().add(const Duration(days: 1)),
-      location: 'Meeting Room',
-    ),
-    Event(
-      title: 'Project Presentation',
-      time: '10:30 AM',
-      date: DateTime.now().add(const Duration(days: 2)),
-      location: 'Office',
-    ),
-    Event(
-      title: 'Design Review',
-      time: '02:00 PM',
-      date: DateTime.now().add(const Duration(days: 4)),
-      location: 'Conference Room',
-    ),
-    Event(
-      title: 'Personal Appointment',
-      time: '04:00 PM',
-      date: DateTime.now().add(const Duration(days: 5)),
-      location: 'City Center',
-    ),
-  ];
+  List<Event> get events => AppData.instance.events;
 
   void changeMonth(int value) {
     setState(() {
@@ -58,6 +38,25 @@ class _CalendarPageState extends State<CalendarPage> {
     setState(() {
       selectedDate = date;
       focusedMonth = DateTime(date.year, date.month, 1);
+    });
+  }
+
+  Future<void> chooseMonth() async {
+    final month = await Navigator.of(context).push<DateTime>(
+      MaterialPageRoute(
+        builder: (_) => YearOverviewPage(
+          initialYear: focusedMonth.year,
+          selectedDate: selectedDate,
+        ),
+      ),
+    );
+    if (month == null || !mounted) return;
+
+    setState(() {
+      focusedMonth = DateTime(month.year, month.month, 1);
+      if (selectedDate.year != month.year || selectedDate.month != month.month) {
+        selectedDate = DateTime(month.year, month.month, 1);
+      }
     });
   }
 
@@ -88,6 +87,15 @@ class _CalendarPageState extends State<CalendarPage> {
         ),
         actions: [
           IconButton(
+            tooltip: 'Open daily schedule',
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => DailySchedulePage(selectedDate: selectedDate),
+              ),
+            ),
+            icon: const Icon(Icons.view_day_outlined, color: Colors.blue),
+          ),
+          IconButton(
             onPressed: () {
               selectDate(DateTime.now());
             },
@@ -95,6 +103,21 @@ class _CalendarPageState extends State<CalendarPage> {
               Icons.today,
               color: Colors.blue,
             ),
+          ),
+          PopupMenuButton<String>(
+            tooltip: 'More calendar views',
+            onSelected: (value) async {
+              if (value == 'week') {
+                await Navigator.push(context, MaterialPageRoute(builder: (_) => WeeklyCalendarPage(initialDate: selectedDate)));
+              } else {
+                await Navigator.push(context, MaterialPageRoute(builder: (_) => DatePickerPage()));
+              }
+              if (mounted) setState(() {});
+            },
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: 'week', child: Text('Weekly calendar')),
+              PopupMenuItem(value: 'range', child: Text('Date range')),
+            ],
           ),
         ],
       ),
@@ -111,6 +134,7 @@ class _CalendarPageState extends State<CalendarPage> {
               selectedDate: selectedDate,
               onDateSelected: selectDate,
               onMonthChanged: changeMonth,
+              onMonthTitleTap: chooseMonth,
             ),
 
             const SizedBox(height: 25),
@@ -156,6 +180,14 @@ class _CalendarPageState extends State<CalendarPage> {
               ),
           ],
         ),
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () async {
+          await Navigator.push(context, MaterialPageRoute(builder: (_) => const AddEventPage()));
+          if (mounted) setState(() {});
+        },
+        icon: const Icon(Icons.add),
+        label: const Text('Add event'),
       ),
     );
   }
