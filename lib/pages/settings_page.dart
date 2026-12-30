@@ -12,67 +12,31 @@ class _SettingsPageState extends State<SettingsPage> {
   String theme = 'Light';
   String? profileName;
   String? profileEmail;
+  bool editingProfile = false;
+  final profileFormKey = GlobalKey<FormState>();
+  final nameController = TextEditingController();
+  final emailController = TextEditingController();
 
-  Future<void> editProfile() async {
-    final nameController = TextEditingController(text: profileName ?? '');
-    final emailController = TextEditingController(text: profileEmail ?? '');
-    final formKey = GlobalKey<FormState>();
-    final result = await showDialog<(String, String)>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Profile details'),
-        content: Form(
-          key: formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextFormField(
-                controller: nameController,
-                autofocus: true,
-                textCapitalization: TextCapitalization.words,
-                decoration: const InputDecoration(labelText: 'Name'),
-                validator: (value) => value == null || value.trim().isEmpty
-                    ? 'Enter your name'
-                    : null,
-              ),
-              TextFormField(
-                controller: emailController,
-                keyboardType: TextInputType.emailAddress,
-                decoration: const InputDecoration(labelText: 'Email'),
-                validator: (value) => value == null || !value.contains('@')
-                    ? 'Enter a valid email'
-                    : null,
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () {
-              if (!formKey.currentState!.validate()) return;
-              Navigator.pop(
-                dialogContext,
-                (nameController.text.trim(), emailController.text.trim()),
-              );
-            },
-            child: const Text('Save profile'),
-          ),
-        ],
-      ),
-    );
+  @override
+  void dispose() {
     nameController.dispose();
     emailController.dispose();
+    super.dispose();
+  }
 
-    if (result != null && mounted) {
-      setState(() {
-        profileName = result.$1;
-        profileEmail = result.$2;
-      });
-    }
+  void editProfile() {
+    nameController.text = profileName ?? '';
+    emailController.text = profileEmail ?? '';
+    setState(() => editingProfile = true);
+  }
+
+  void saveProfile() {
+    if (!profileFormKey.currentState!.validate()) return;
+    setState(() {
+      profileName = nameController.text.trim();
+      profileEmail = emailController.text.trim();
+      editingProfile = false;
+    });
   }
 
   @override
@@ -80,36 +44,45 @@ class _SettingsPageState extends State<SettingsPage> {
         backgroundColor: const Color(0xFFF5F7FB),
         appBar: AppBar(backgroundColor: Colors.white, title: const Text('Settings', style: TextStyle(fontWeight: FontWeight.bold))),
         body: ListView(padding: const EdgeInsets.all(18), children: [
-          InkWell(
-            onTap: editProfile,
-            borderRadius: BorderRadius.circular(18),
-            child: Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
-              child: Row(children: [
-                const CircleAvatar(radius: 28, backgroundColor: Color(0xFFE6EBFF), child: Icon(Icons.person_outline, size: 30, color: Color(0xFF4F6BED))),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        profileName?.isNotEmpty == true ? profileName! : 'Add your profile',
-                        style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        profileEmail?.isNotEmpty == true
-                            ? profileEmail!
-                            : 'Tap to add your details',
-                        style: const TextStyle(color: Colors.grey),
-                      ),
-                    ],
-                  ),
-                ),
-                const Icon(Icons.edit_outlined, color: Color(0xFF4F6BED)),
-              ]),
-            ),
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const CircleAvatar(radius: 28, backgroundColor: Color(0xFFE6EBFF), child: Icon(Icons.person_outline, size: 30, color: Color(0xFF4F6BED))),
+              const SizedBox(width: 14),
+              Expanded(
+                child: editingProfile
+                    ? Form(
+                        key: profileFormKey,
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          TextFormField(
+                            controller: nameController,
+                            textCapitalization: TextCapitalization.words,
+                            decoration: const InputDecoration(labelText: 'Name'),
+                            validator: (value) => value == null || value.trim().isEmpty ? 'Enter your name' : null,
+                          ),
+                          TextFormField(
+                            controller: emailController,
+                            keyboardType: TextInputType.emailAddress,
+                            decoration: const InputDecoration(labelText: 'Email'),
+                            validator: (value) => value == null || !value.contains('@') ? 'Enter a valid email' : null,
+                          ),
+                          const SizedBox(height: 8),
+                          Wrap(spacing: 8, children: [
+                            TextButton(onPressed: () => setState(() => editingProfile = false), child: const Text('Cancel')),
+                            FilledButton(onPressed: saveProfile, child: const Text('Save')),
+                          ]),
+                        ]),
+                      )
+                    : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(profileName?.isNotEmpty == true ? profileName! : 'Add your profile', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+                        const SizedBox(height: 4),
+                        Text(profileEmail?.isNotEmpty == true ? profileEmail! : 'Add your name and email', style: const TextStyle(color: Colors.grey)),
+                        const SizedBox(height: 8),
+                        TextButton.icon(onPressed: editProfile, icon: const Icon(Icons.edit_outlined), label: Text(profileName == null ? 'Add profile' : 'Edit profile')),
+                      ]),
+              ),
+            ]),
           ),
           const SizedBox(height: 22),
           const Text('PREFERENCES', style: TextStyle(fontSize: 12, letterSpacing: 1, color: Colors.grey, fontWeight: FontWeight.bold)),
