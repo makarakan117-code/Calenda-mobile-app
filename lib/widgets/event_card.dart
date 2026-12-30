@@ -1,69 +1,63 @@
-
 import 'package:flutter/material.dart';
+
 import '../models/event.dart';
+import 'category_color.dart';
 
 class EventCard extends StatelessWidget {
   final Event event;
 
-  const EventCard({
-    super.key,
-    required this.event,
-  });
+  const EventCard({super.key, required this.event});
 
   @override
   Widget build(BuildContext context) {
+    final color = categoryColor(event.category);
+
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(15),
-        border: Border.all(color: Colors.grey.shade200),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFE9ECF2)),
+        boxShadow: const [
+          BoxShadow(color: Color(0x08000000), blurRadius: 12, offset: Offset(0, 4)),
+        ],
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 5,
-            height: 55,
-            decoration: BoxDecoration(
-              color: Colors.blue,
-              borderRadius: BorderRadius.circular(10),
-            ),
+            width: 4,
+            height: 66,
+            decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(4)),
           ),
-
           const SizedBox(width: 14),
-
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  event.title,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.bold,
-                  ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(event.title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                    ),
+                    Text(event.time, style: TextStyle(color: color, fontSize: 13, fontWeight: FontWeight.w700)),
+                  ],
                 ),
-
-                const SizedBox(height: 6),
-
-                Text(
-                  event.location,
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: Colors.grey.shade600,
-                  ),
+                const SizedBox(height: 9),
+                Row(
+                  children: [
+                    Icon(Icons.location_on_outlined, size: 16, color: Colors.grey.shade600),
+                    const SizedBox(width: 4),
+                    Expanded(child: Text(event.location, style: TextStyle(color: Colors.grey.shade700, fontSize: 13))),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                      decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(20)),
+                      child: Text(event.category, style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w600)),
+                    ),
+                  ],
                 ),
               ],
-            ),
-          ),
-
-          Text(
-            event.time,
-            style: const TextStyle(
-              color: Colors.blue,
-              fontWeight: FontWeight.w600,
-              fontSize: 12,
             ),
           ),
         ],

@@ -6,6 +6,7 @@ class CustomCalendar extends StatelessWidget {
   final DateTime selectedDate;
   final Function(DateTime) onDateSelected;
   final Function(int) onMonthChanged;
+  final VoidCallback onMonthTitleTap;
 
   const CustomCalendar({
     super.key,
@@ -13,6 +14,7 @@ class CustomCalendar extends StatelessWidget {
     required this.selectedDate,
     required this.onDateSelected,
     required this.onMonthChanged,
+    required this.onMonthTitleTap,
   });
 
   @override
@@ -21,9 +23,6 @@ class CustomCalendar extends StatelessWidget {
 
     final firstDayOfMonth =
         DateTime(focusedMonth.year, focusedMonth.month, 1);
-
-    final daysInMonth =
-        DateTime(focusedMonth.year, focusedMonth.month + 1, 0).day;
 
     // Monday = 0, Sunday = 6
     final startingWeekday = firstDayOfMonth.weekday - 1;
@@ -51,11 +50,25 @@ class CustomCalendar extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                '${months[focusedMonth.month - 1]} ${focusedMonth.year}',
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
+              InkWell(
+                borderRadius: BorderRadius.circular(8),
+                onTap: onMonthTitleTap,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        '${months[focusedMonth.month - 1]} ${focusedMonth.year}',
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      const Icon(Icons.keyboard_arrow_down, size: 20),
+                    ],
+                  ),
                 ),
               ),
 
